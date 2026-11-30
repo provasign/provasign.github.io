@@ -13,6 +13,8 @@ Prism gives coding agents semantic change intelligence before they edit. It comb
 
 Prism answers questions. It never edits code; the agent makes every change.
 
+**Prism 2.0** answers across every repository a change can reach. [What's new since 1.0]({{ '/prism/2.0/' | relative_url }})
+
 It runs locally as one binary and embeds [Grove]({{ '/grove/' | relative_url }}). Agents reach it one of two ways: as an MCP server, or through the `prism` command in their shell (`prism init --interface cli`).
 
 ## Start in one command
@@ -27,7 +29,7 @@ You can also use the installer:
 
 ```sh
 # Pinned to the current release; verifies the checksum and, with cosign or gh, the provenance
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v1.9.1/install.sh | VERSION=v1.9.1 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.0.0/install.sh | VERSION=v2.0.0 bash
 ```
 
 `prism init --dry-run .` shows the diff of every file it would write, and `prism uninstall .` later removes exactly what init added.
@@ -68,7 +70,7 @@ Exhaustive search returns a compact inventory of exact files and enclosing symbo
 
 ## Current measured result
 
-Prism v1.9.1 against native Claude Code (2026-11-29; Sonnet 5.5, CLI interface, one run per cell):
+Prism v1.9.1 against native Claude Code, which 2.0 matches apart from two fixes (2026-11-29; Sonnet 5.5, CLI interface, one run per cell):
 
 | | Native | Prism | Prism / native |
 |---|---:|---:|---:|
