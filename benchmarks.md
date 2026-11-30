@@ -8,7 +8,7 @@ permalink: /benchmarks/
 
 # Prism benchmarks
 
-Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29.
+Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes, so these results are expected to carry over; 2.0 itself was not re-benchmarked.
 
 ## Setup
 
@@ -92,7 +92,7 @@ Both arms cost about 30% more per task than in October, on the same tasks, with 
 
 ## Engine accuracy (Grove)
 
-Call-edge precision and recall against each language's compiler or runtime ground truth on pinned repositories. CI-gated (`grove/eval/baseline.json`). Scored 2026-10-22 on Grove v0.63.25; every release since, through Grove v0.66.0 in Prism v1.9.1, passes the same floors, so no row is lower.
+Call-edge precision and recall against each language's compiler or runtime ground truth on pinned repositories. CI-gated (`grove/eval/baseline.json`). Scored 2026-10-22 on Grove v0.63.25; every release since, through Grove v0.66.0 in Prism 2.0, passes the same floors, so no row is lower.
 
 | Language | Corpus | Ground truth | Precision | Recall |
 |---|---|---|---:|---:|

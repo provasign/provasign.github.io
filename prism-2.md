@@ -60,7 +60,7 @@ The full list, with what to change, is in [Upgrading to 2.0](https://github.com/
 
 ## Measured
 
-On v1.9.1, which 2.0 matches apart from two fixes, against Claude Code's own tools with Sonnet 5.5: change work at 0.83× task cost with every task solved, and bug fixes at parity. [Benchmarks]({{ '/benchmarks/' | relative_url }})
+Measured on v1.9.1, which 2.0 matches apart from two fixes (2.0 itself was not re-benchmarked), against Claude Code's own tools with Sonnet 5.5: change work at 0.83× task cost with every task solved, and bug fixes at parity. [Benchmarks]({{ '/benchmarks/' | relative_url }})
 
 ```sh
 brew upgrade provasign/tap/prism
