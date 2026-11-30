@@ -20,7 +20,7 @@ Most coding-agent users should install [Prism]({{ '/prism/' | relative_url }}), 
 curl -fsSL https://raw.githubusercontent.com/provasign/grove/main/install.sh | bash
 
 # Pin the current release
-curl -fsSL https://raw.githubusercontent.com/provasign/grove/v0.64.6/install.sh | VERSION=v0.64.6 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/grove/v0.66.0/install.sh | VERSION=v0.66.0 bash
 ```
 
 ```sh
@@ -60,11 +60,11 @@ grove certify change.diff .
 - **MCP:** `grove mcp .` over stdio
 - **Prism:** token-budgeted source delivery and focused change operations
 
-Grove opens no network listener. Its index lives in `.grove/grove.db`, honors repository ignore rules, and skips common dependency, build, cache, and secret-bearing paths.
+Grove opens no network listener. Its index lives in `.grove/grove.db` (about 60% smaller since v0.65.0: grafana's is 383 MiB), honors repository ignore rules, and skips common dependency, build, cache, and secret-bearing paths.
 
 ## Evidence
 
-Call-edge accuracy is CI-gated against each language's compiler or runtime ground truth on pinned repositories. Grove v0.63.25, selected rows (precision / recall):
+Call-edge accuracy is CI-gated against each language's compiler or runtime ground truth on pinned repositories. Scored on Grove v0.63.25; every release since passes the same floors. Selected rows (precision / recall):
 
 | Language | Corpus | Ground truth | Precision | Recall |
 |---|---|---|---:|---:|
@@ -74,7 +74,7 @@ Call-edge accuracy is CI-gated against each language's compiler or runtime groun
 | Python | flask | pytest trace (dynamic) | 0.896 | 0.787 |
 | PHP | PHP-Parser | Xdebug trace (dynamic) | 0.922 | 0.683 |
 
-COBOL and JCL have a regression-tested graph; their accuracy is not yet independently scored. All twelve scored languages are on the [benchmarks page]({{ '/benchmarks/' | relative_url }}#engine-accuracy-grove-v06325).
+COBOL and JCL have a regression-tested graph; their accuracy is not yet independently scored. All twelve scored languages are on the [benchmarks page]({{ '/benchmarks/' | relative_url }}#engine-accuracy-grove).
 
 - [GitHub repository](https://github.com/provasign/grove)
 - [Prism]({{ '/prism/' | relative_url }})

@@ -27,12 +27,12 @@ You can also use the installer:
 
 ```sh
 # Pinned to the current release; verifies the checksum and, with cosign or gh, the provenance
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v1.5.2/install.sh | VERSION=v1.5.2 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v1.9.1/install.sh | VERSION=v1.9.1 bash
 ```
 
 `prism init --dry-run .` shows the diff of every file it would write, and `prism uninstall .` later removes exactly what init added.
 
-`prism init` writes `prism.yaml` and agent instructions for the agents you pick: Claude Code, Codex, Cursor, Copilot (VS Code), Gemini CLI, OpenCode, and Windsurf. It asks which interface to use. CLI (the default) registers no server; agents run `prism` in their shell. MCP registers a project-local server. To choose without a prompt:
+`prism init` writes `prism.yaml` and agent instructions for the agents you pick: Claude Code, Codex, Cursor, Copilot (VS Code), GitHub Copilot CLI, Gemini CLI, OpenCode, Kiro, and Windsurf. It asks which interface to use. CLI (the default) registers no server; agents run `prism` in their shell. MCP registers a project-local server. To choose without a prompt:
 
 ```sh
 prism init --harness claude,codex --interface cli .
@@ -55,6 +55,8 @@ Indexing happens automatically on first use and updates incrementally.
 | Which types lack a new interface member? | `prism missing-implementations` |
 | Did this diff miss a required site? | `prism verify` |
 | Did this diff cross a forbidden boundary? | `prism arch` |
+| Did the exported API break since a release? | `prism api-diff --base v1.8.0` |
+| Can another tool read the graph? | `prism export --format scip` |
 
 ```sh
 prism search QueryData --scope text --exhaustive --files-only
@@ -66,17 +68,17 @@ Exhaustive search returns a compact inventory of exact files and enclosing symbo
 
 ## Current measured result
 
-Prism 1.0.0 against native Claude Code (measured on v0.87.39, which 1.0.0 matches apart from CLI help text; Sonnet 5.5, CLI interface, one run per cell):
+Prism v1.9.1 against native Claude Code (2026-11-29; Sonnet 5.5, CLI interface, one run per cell):
 
 | | Native | Prism | Prism / native |
 |---|---:|---:|---:|
 | Change work, 32 tasks: solved | 31 / 32 | 32 / 32 | |
-| Change work: task cost | $0.0646 | $0.0492 | 0.76× |
-| Change work: tool calls | 6.8 | 4.4 | 0.65× |
-| Bug fixes, 40 issues (v0.87.37): solved | 23 / 40 | 25 / 40 | |
-| Bug fixes: task cost | $0.0520 | $0.0477 | 0.92× |
+| Change work: task cost | $0.0924 | $0.0768 | 0.83× |
+| Change work: tool calls | 9.5 | 6.8 | 0.72× |
+| Bug fixes, 41 issues: solved | 26 / 41 | 25 / 41 | |
+| Bug fixes: task cost | $0.0772 | $0.0747 | 0.97× |
 
-The bug-fix solve difference is within run-to-run noise. Startup cost per session is 1.03× native.
+Bug fixes are at parity; the one solve difference was ruled a task-level miss. Startup cost per session is 1.03× native.
 
 [See the full tables, setup, and limits.]({{ '/benchmarks/' | relative_url }})
 
@@ -104,7 +106,7 @@ Each repository keeps its own index; links are followed when a question is asked
 
 ## Link server: the whole organization
 
-**New in v1.4.** For the services nobody has checked out, each consumer's CI uploads where it uses other repositories' symbols to a link server your organization runs. `change-impact`, `verify`, `test-plan` and `lookup` in the library then list every readable consumer site, each pinned to its commit, and say what they could not cover.
+For the services nobody has checked out, each consumer's CI uploads where it uses other repositories' symbols to a link server your organization runs. `change-impact`, `verify`, `test-plan` and `lookup` in the library then list every readable consumer site, each pinned to its commit, and say what they could not cover.
 
 ![Prism link server architecture](/assets/images/link-server-architecture.svg)
 
@@ -118,7 +120,7 @@ Each repository keeps its own index; links are followed when a question is asked
 
 ## Language support
 
-Prism indexes Go, TypeScript/TSX, JavaScript/JSX, Python, Java, Rust, C/C++, C#, PHP, Swift, Kotlin, Objective-C, COBOL, and JCL through the embedded Grove engine. Semantic depth depends on the language and on the native toolchain available in the repository. COBOL and JCL have a regression-tested graph; their accuracy is not yet independently scored. `grove doctor .` reports the full per-language resolution tier and limitations breakdown.
+Prism indexes Go, TypeScript/TSX, JavaScript/JSX, Python, Java, Rust, C/C++, C#, PHP, Swift, Kotlin, Objective-C, COBOL, and JCL through the embedded Grove engine. Semantic depth depends on the language and on the native toolchain available in the repository. COBOL and JCL have a regression-tested graph; their accuracy is not yet independently scored. `prism doctor .` reports the full per-language resolution tier and limitations breakdown.
 
 ## Learn more
 
