@@ -2,7 +2,7 @@
 title: Prism
 layout: default
 nav_order: 2
-description: "Semantic change intelligence for coding agents: change impact, edit-ready context, and diff verification. Answers questions; never edits code."
+description: "Semantic change intelligence for coding agents: change impact, edit-ready context, diff verification, and CycloneDX SBOM and CBOM. Answers questions; never edits code."
 permalink: /prism/
 repo: prism
 ---
@@ -29,7 +29,13 @@ You can also use the installer:
 
 ```sh
 # Pinned to the current release; verifies the checksum and, with cosign or gh, the provenance
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.0.1/install.sh | VERSION=v2.0.1 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.2.0/install.sh | VERSION=v2.2.0 bash
+```
+
+On Windows (PowerShell):
+
+```powershell
+$env:VERSION="v2.2.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.2.0/install.ps1 | iex
 ```
 
 `prism init --dry-run .` shows the diff of every file it would write, and `prism uninstall .` later removes exactly what init added.
@@ -59,6 +65,10 @@ Indexing happens automatically on first use and updates incrementally.
 | Did this diff cross a forbidden boundary? | `prism arch` |
 | Did the exported API break since a release? | `prism api-diff --base v1.8.0` |
 | Can another tool read the graph? | `prism export --format scip` |
+| Why is this package in the build? | `prism deps --why` |
+| Does our code call this method from a vulnerable dependency? | `prism deps --symbol`, then `prism callers` |
+| Which packages ship, at what version and license? | `prism sbom` |
+| What cryptography does the code use, and where? | `prism cbom` |
 
 ```sh
 prism search QueryData --scope text --exhaustive --files-only
@@ -70,7 +80,7 @@ Exhaustive search returns a compact inventory of exact files and enclosing symbo
 
 ## Current measured result
 
-Prism v1.9.1 against native Claude Code, which 2.0 matches apart from two fixes (2026-11-29; Sonnet 5.5, CLI interface, one run per cell):
+Prism v1.9.1 against native Claude Code (2026-11-29; Sonnet 5.5, CLI interface, one run per cell). No 2.x release was re-benchmarked; 2.0 changed two answers, and 2.1 and 2.2 added commands and a newer engine:
 
 | | Native | Prism | Prism / native |
 |---|---:|---:|---:|
@@ -104,7 +114,7 @@ prism workspace add ../app        # or a git URL, fetched read-only at a commit
 prism change-impact Client.Send   # the call sites in app first, then this repository's
 ```
 
-Each repository keeps its own index; links are followed when a question is asked. `lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan` cover linked repositories, and every answer says which ones it covered and how strongly: resolved by the other repository's compiler for Go, Java, TypeScript and Python, or name-matched. A link committed in a cloned repository takes effect only after you confirm it on your machine. [The multi-repository guide](https://github.com/provasign/prism/blob/main/docs/MULTI_REPO.md).
+Each repository keeps its own index; links are followed when a question is asked. `lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan` cover linked repositories, and every answer says which ones it covered and how strongly: resolved by the other repository's compiler for Go, Java and TypeScript, typed by the build's classpath for Kotlin, import-scoped for Python, Rust and PHP, or name-matched (C# is name-matched only). A link committed in a cloned repository takes effect only after you confirm it on your machine. [The multi-repository guide](https://github.com/provasign/prism/blob/main/docs/MULTI_REPO.md).
 
 ## Link server: the whole organization
 
@@ -119,6 +129,26 @@ For the services nobody has checked out, each consumer's CI uploads where it use
 - **Scale:** p99 under 25 ms at 1,000 repositories and about a million references.
 
 [The link server guide](/prism/link-server/) covers architecture, deployment on every platform, credentials, CI setup, the HTTP API, sizing and what was tested.
+
+## Bills of materials and dependencies
+
+Prism writes a CycloneDX 1.6 software bill of materials and a cryptography bill of materials from the same index its other answers use:
+
+```sh
+prism sbom -o sbom.cdx.json     # packages, versions, licenses, and which depends on which
+prism cbom -o cbom.cdx.json     # algorithms, protocols, certificates and keys, with every site
+prism deps --why golang.org/x/sys
+```
+
+- **SBOM.** The packages each build unit resolves, from its own build files: Go modules, npm, pnpm and yarn locks, the Java classpath, Cargo, Composer, NuGet and Python locks, and Swift, CocoaPods, Carthage, Conan and vcpkg files. Each package has a package URL, its version and how the version is known. The dependency graph is checked edge for edge against `npm ls`, `cargo metadata`, `go mod graph`, `mvn dependency:tree` and the other ecosystems' own trees.
+- **Licenses** come from package metadata already on the machine. Nothing runs a package manager, and nothing uses the network unless you pass `--fetch-licenses`, which asks deps.dev for public packages only.
+- **CBOM.** Every algorithm, protocol, certificate and key the repository's own Go, Java, JavaScript/TypeScript and Python code names, with each call site as evidence. Go, Java and TypeScript sites are resolved by the compiler, and an algorithm passed as an argument is followed back to its constant. Key, certificate, keystore and TLS configuration files are read too; a key's value is never written.
+- **From an advisory to the code.** Prism has no vulnerability database, but given a package and symbol from an advisory it answers whether the build has it and why (`prism deps --why`), every site that calls it with the version in use (`prism deps --symbol`), and what reaches those sites (`prism callers`, `prism path`). With a link server, `--server .` asks the same across every uploaded repository in the organization.
+- **Other dependency questions.** Which symbols the code uses from one package (`prism deps <package> --sites`), direct dependencies nothing uses (`--unused`), and standard-library calls that are capabilities, such as process execution, deserialization, SQL and weak crypto (`--capabilities`).
+- **Stated limits.** A document says when it is incomplete: a language present but not covered, a version not pinned, or a build file no lockfile pins. Prism covers source repositories in the languages it indexes. It does not scan container images or OS packages.
+- **In the explorer.** `prism graph` shows the dependency tree and why each library is in the build, each library's SBOM entry (license, version, package URL) next to the code that uses it, and the cryptography by asset with weak ones marked. Every library or crypto site opens in the code graph, where you follow its callers and callees, or in its change impact. The **SBOM** and **CBOM** buttons download both documents.
+
+[How they compare with Syft, Trivy, cdxgen and CBOMkit]({{ '/benchmarks/' | relative_url }}#bills-of-materials-sbom-cbom). The [README](https://github.com/provasign/prism#bills-of-materials) covers every file read and every field written.
 
 ## Language support
 

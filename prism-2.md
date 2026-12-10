@@ -25,7 +25,7 @@ prism workspace add ../app          # a checkout, or a git URL fetched read-only
 prism change-impact Client.Send     # call sites in app first, then this repository's
 ```
 
-`lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan` cover linked repositories. Every answer says which repositories it covered and how: resolved by the other repository's compiler (Go, Java, TypeScript, Python), or matched by name. A link in a cloned `prism.yaml` takes effect only after you confirm it on your machine.
+`lookup`, `read`, `search`, `change-impact`, `verify` and `test-plan` cover linked repositories. Every answer says which repositories it covered and how: resolved by the other repository's compiler (Go, Java, TypeScript), typed by the build's classpath (Kotlin), import-scoped (Python, Rust, PHP), or matched by name. A link in a cloned `prism.yaml` takes effect only after you confirm it on your machine.
 
 ### The link server
 

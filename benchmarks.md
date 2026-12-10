@@ -2,13 +2,13 @@
 title: Benchmarks
 layout: default
 nav_order: 6
-description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, plus Grove engine accuracy."
+description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, Grove engine accuracy, and Prism's SBOM and CBOM against Syft, Trivy, cdxgen and CBOMkit."
 permalink: /benchmarks/
 ---
 
 # Prism benchmarks
 
-Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes, so these results are expected to carry over; 2.0 itself was not re-benchmarked.
+Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 and 2.2 added commands and moved to Grove v0.67.0. No 2.x release was re-benchmarked.
 
 ## Setup
 
@@ -111,8 +111,30 @@ Call-edge precision and recall against each language's compiler or runtime groun
 
 COBOL and JCL are supported with a regression-tested graph. Their accuracy is not yet independently scored.
 
+## Bills of materials (SBOM, CBOM)
+
+`prism sbom` and `prism cbom` against Syft 1.57.2, Trivy 0.77.0, cdxgen 13.2.0 and CBOMkit, measured 2026-12-09. Every difference between tools was traced to a lockfile line, a resolver's output or a source line, and judged.
+
+**Packages**, on the projects' own lockfiles in the 43 repositories where all four tools wrote an SBOM:
+
+| Tool | Recall | Precision |
+|---|---:|---:|
+| Prism | 97.9% | **99.9%** |
+| cdxgen | **98.1%** | 98.9% |
+| Trivy | 95.1% | 99.6% |
+| Syft | 94.6% | 91.0% |
+
+Go, JavaScript/TypeScript, Python, Rust, PHP and Swift are at 100% recall and precision for Prism. Java/Kotlin (90.3% recall) and C# (56.1%; projects without `packages.lock.json` give declared versions only) are lower. Counting test-fixture and example lockfiles too, which Prism skips on purpose, its recall is 81.2% against 95.7–98.3% for the others.
+
+**Licenses.** On 154 packages where the tools disagreed, checked against deps.dev, Packagist and published POMs: when Prism gave a license it was never wrong (94% an exact SPDX id). Coverage depends on what is cached on the machine.
+
+**Cryptography.** Seeded random samples of sites were checked against the source by separate AI agents that had no part in the fixes and were not told which tool made each claim. Prism: 93.0% not wrong (95% CI 86–97%) on one held-out sample of 100 sites, 91.0% (84–95%) on a second drawn after further fixes. CBOMkit: 73.4% not wrong on its 109 located findings. CBOMkit found no valid site that Prism missed.
+
+Limits: one machine, one run per tool, repositories chosen by us. The build measured is a pre-release of v2.1.0 with the comparison's fixes in; v2.1.1 and v2.2.0 were not re-measured.
+
 ## Sources
 
 - [Fact sheet: Prism v1.9.1 benchmark](https://github.com/provasign/prism/blob/main/docs/benchmarks/prism-v1.9.1-2026-11-29.md)
 - [Raw records, transcripts and tallies](https://github.com/provasign/research/tree/main/harness/results) (`bench-v191rc-change32-2026-11-29`, `bench-v191rc-issue42-2026-11-29`)
 - [Change-impact completeness, engine only](https://github.com/provasign/prism/blob/main/docs/benchmarks/ENGINE.md)
+- [SBOM and CBOM comparison with Syft, Trivy, cdxgen and CBOMkit](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/README.md) and [by language](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/by-language.md)
