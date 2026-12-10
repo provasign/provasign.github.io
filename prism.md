@@ -29,13 +29,13 @@ You can also use the installer:
 
 ```sh
 # Pinned to the current release; verifies the checksum and, with cosign or gh, the provenance
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.2.0/install.sh | VERSION=v2.2.0 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.3.0/install.sh | VERSION=v2.3.0 bash
 ```
 
 On Windows (PowerShell):
 
 ```powershell
-$env:VERSION="v2.2.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.2.0/install.ps1 | iex
+$env:VERSION="v2.3.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.3.0/install.ps1 | iex
 ```
 
 `prism init --dry-run .` shows the diff of every file it would write, and `prism uninstall .` later removes exactly what init added.
@@ -143,7 +143,7 @@ prism deps --why golang.org/x/sys
 - **SBOM.** The packages each build unit resolves, from its own build files: Go modules, npm, pnpm and yarn locks, the Java classpath, Cargo, Composer, NuGet and Python locks, and Swift, CocoaPods, Carthage, Conan and vcpkg files. Each package has a package URL, its version and how the version is known. The dependency graph is checked edge for edge against `npm ls`, `cargo metadata`, `go mod graph`, `mvn dependency:tree` and the other ecosystems' own trees.
 - **Licenses** come from package metadata already on the machine. Nothing runs a package manager, and nothing uses the network unless you pass `--fetch-licenses`, which asks deps.dev for public packages only.
 - **CBOM.** Every algorithm, protocol, certificate and key the repository's own Go, Java, JavaScript/TypeScript and Python code names, with each call site as evidence. Go, Java and TypeScript sites are resolved by the compiler, and an algorithm passed as an argument is followed back to its constant. Key, certificate, keystore and TLS configuration files are read too; a key's value is never written.
-- **From an advisory to the code.** Prism has no vulnerability database, but given a package and symbol from an advisory it answers whether the build has it and why (`prism deps --why`), every site that calls it with the version in use (`prism deps --symbol`), and what reaches those sites (`prism callers`, `prism path`). With a link server, `--server .` asks the same across every uploaded repository in the organization.
+- **From an advisory to the code.** Prism has no vulnerability database, but given a package and symbol from an advisory it answers whether the build has it and why (`prism deps --why`), every site that calls it with the version in use (`prism deps --symbol`), and what reaches those sites (`prism callers`, `prism path`). With a link server, `--server .` asks the same across every uploaded repository in the organization. The walk follows calls through interfaces and base methods, functions passed or stored as values, and cobra-style command variables. On 12 Go repositories checked against govulncheck, 64 of 102 direct findings were a Prism site exactly; the rest reach the vulnerable code by dispatch inside the dependency, which Prism does not read.
 - **Other dependency questions.** Which symbols the code uses from one package (`prism deps <package> --sites`), direct dependencies nothing uses (`--unused`), and standard-library calls that are capabilities, such as process execution, deserialization, SQL and weak crypto (`--capabilities`).
 - **Stated limits.** A document says when it is incomplete: a language present but not covered, a version not pinned, or a build file no lockfile pins. Prism covers source repositories in the languages it indexes. It does not scan container images or OS packages.
 - **In the explorer.** `prism graph` shows the dependency tree and why each library is in the build, each library's SBOM entry (license, version, package URL) next to the code that uses it, and the cryptography by asset with weak ones marked. Every library or crypto site opens in the code graph, where you follow its callers and callees, or in its change impact. The **SBOM** and **CBOM** buttons download both documents.

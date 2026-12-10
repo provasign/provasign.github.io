@@ -8,7 +8,7 @@ permalink: /benchmarks/
 
 # Prism benchmarks
 
-Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 and 2.2 added commands and moved to Grove v0.67.0. No 2.x release was re-benchmarked.
+Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.3 added commands and reachability fixes and moved to Grove v0.68.0. No 2.x release was re-benchmarked.
 
 ## Setup
 
