@@ -8,7 +8,7 @@ permalink: /benchmarks/
 
 # Prism benchmarks
 
-Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.4 added commands and reachability fixes and moved to Grove v0.69.0. No 2.x release was re-benchmarked on these tasks.
+Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.4 added commands and reachability fixes and moved to Grove v0.69.1. No 2.x release was re-benchmarked on these tasks.
 
 ## Setup
 
@@ -126,7 +126,18 @@ COBOL and JCL are supported with a regression-tested graph. Their accuracy is no
 
 Go, JavaScript/TypeScript, Python, Rust, PHP and Swift are at 100% recall and precision for Prism. Java/Kotlin (90.3% recall) and C# (56.1%; projects without `packages.lock.json` give declared versions only) are lower. Counting lockfiles under test-fixture, example and test-data directories too, its recall is 81.2% against 95.7–98.3% for the others: Prism skips test-fixture trees on purpose and names them. Syft's 91.0% comes from Maven transitive resolution, which we turned on; without the seven Java repositories its precision is 99.8%.
 
-**Without a lockfile.** On 41 small projects we built, one per ecosystem and state (lockfile, installed tree only, build file only), compared with each package manager's own answer: v2.4.0 lists every package in 27 and calls none complete with packages missing (v2.3.1: 16 and 6). In 13 of the others it lists the packages the build file names and says the rest is not known. With `--resolve` it lists every package in 35; the packages a package manager chose now are marked as such and the SBOM stays incomplete. v2.4.1 lists every package in 28, and in 36 with `--resolve`. Outside this matrix, v2.4.0 did call an SBOM complete with packages missing in four cases found later: a package added to the build file and not to the lockfile, a lockfile cut short, a `go.mod` that does not parse, and a package manager Prism does not read beside one it does. v2.4.1 marks each incomplete and names the file. Still not checked: a version range changed in `Cargo.toml`, `composer.json` or `pyproject.toml` while the package stays in the lockfile.
+**Without a lockfile.** On 41 small projects we built, one per ecosystem and state (lockfile, installed tree only, build file only), compared with each package manager's own answer: v2.4.0 lists every package in 27 and calls none complete with packages missing (v2.3.1: 16 and 6). In 13 of the others it lists the packages the build file names and says the rest is not known. With `--resolve` it lists every package in 35; the packages a package manager chose now are marked as such and the SBOM stays incomplete. v2.4.1 lists every package in 28, and in 36 with `--resolve`. Outside this matrix, v2.4.0 did call an SBOM complete with packages missing in four cases the held-out check found: a package added to the build file and not to the lockfile, a lockfile cut short, a `go.mod` that does not parse, and a package manager Prism does not read beside one it does. v2.4.1 marks each incomplete and names the file. Still not checked: a version range changed in `Cargo.toml`, `composer.json` or `pyproject.toml` while the package stays in the lockfile.
+
+**Held out.** The released v2.4.0 on 13 further repositories, used for neither the comparison nor the fixes (Go, Cargo, pnpm, Yarn, Composer, uv, Maven, Gradle, SwiftPM, NuGet). On the nine with a lockfile, 3,482 packages:
+
+| Tool | Found | Missed | Extra |
+|---|---:|---:|---:|
+| Prism | **3,482** | **0** | 8 |
+| cdxgen | **3,482** | **0** | **0** |
+| Trivy | 3,450 | 32 | 5 |
+| Syft | 3,415 | 67 | 421 |
+
+Prism's 8 extras are 2 Carthage pins the reference does not read and 6 packages pinned by one repository's test cases. For the Gradle project with no lockfile Prism listed 13 packages from the classpath; the other three listed none. All 22 documents validate against CycloneDX 1.6, and Trivy reading Prism's SBOM finds every vulnerability it finds on the repository. For cryptography, a blind sample of 119 sites had none wrong (111 fully correct), and Prism had 82% of the calls into standard cryptography APIs that an independent reviewer listed (239 of 290) and 55 of 61 algorithm families. It does not break a TLS cipher suite into its algorithms or follow cryptography into third-party libraries. On the same repositories CBOMkit reported no assets for the Java project and 8 sites for the Python one; cdxgen lists algorithm names without sites. [Held-out report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/heldout-2026-12-11.md).
 
 **Licenses.** On 154 packages where the tools disagreed, checked against deps.dev, Packagist and published POMs: when Prism gave a license it was never wrong (94% an exact SPDX id). In the re-check, 91 licensed packages drawn at random were 87 exact, 4 the right license under a non-SPDX name, none wrong. Prism named a license for 50% of all packages (Composer 100%, Maven 99%, Cargo 74%, Go 71%, npm 48%; Python, C# and Swift none), against 22–25% for the other tools. Coverage depends on what is cached on the machine.
 
