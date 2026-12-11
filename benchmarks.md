@@ -8,7 +8,7 @@ permalink: /benchmarks/
 
 # Prism benchmarks
 
-Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.3 added commands and reachability fixes and moved to Grove v0.68.1. No 2.x release was re-benchmarked on these tasks.
+Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.4 added commands and reachability fixes and moved to Grove v0.69.0. No 2.x release was re-benchmarked on these tasks.
 
 ## Setup
 
@@ -126,11 +126,13 @@ COBOL and JCL are supported with a regression-tested graph. Their accuracy is no
 
 Go, JavaScript/TypeScript, Python, Rust, PHP and Swift are at 100% recall and precision for Prism. Java/Kotlin (90.3% recall) and C# (56.1%; projects without `packages.lock.json` give declared versions only) are lower. Counting lockfiles under test-fixture, example and test-data directories too, its recall is 81.2% against 95.7–98.3% for the others: Prism skips test-fixture trees on purpose and names them. Syft's 91.0% comes from Maven transitive resolution, which we turned on; without the seven Java repositories its precision is 99.8%.
 
+**Without a lockfile.** On 41 small projects we built, one per ecosystem and state (lockfile, installed tree only, build file only), compared with each package manager's own answer: v2.4.0 lists every package in 27 and calls none complete with packages missing (v2.3.1: 16 and 6). In 13 of the others it lists the packages the build file names and says the rest is not known. With `--resolve` it lists every package in 35; the packages a package manager chose now are marked as such and the SBOM stays incomplete.
+
 **Licenses.** On 154 packages where the tools disagreed, checked against deps.dev, Packagist and published POMs: when Prism gave a license it was never wrong (94% an exact SPDX id). In the re-check, 91 licensed packages drawn at random were 87 exact, 4 the right license under a non-SPDX name, none wrong. Prism named a license for 50% of all packages (Composer 100%, Maven 99%, Cargo 74%, Go 71%, npm 48%; Python, C# and Swift none), against 22–25% for the other tools. Coverage depends on what is cached on the machine.
 
 **Cryptography.** Seeded random samples of sites were checked against the source by separate AI agents that had no part in the fixes and were not told which tool made each claim. Prism: 93.0% not wrong (95% CI 86–97%) on one held-out sample of 100 sites, 91.0% (84–95%) on a second drawn after further fixes, and 92.8% (88–96%) on a third of 180 sites drawn from v2.3.0 by the re-check. "Not wrong" counts a correct claim and a correct but under-specified one; fully correct was 82%, 66% and 70%. CBOMkit: 73.4% not wrong on its 109 located findings. CBOMkit found no valid site that Prism missed. The two figures are not like for like: different judges, all of CBOMkit's findings against a sample of Prism's, and the CBOMkit action scans Java, Python and C# only.
 
-Limits: one machine, one run per tool, repositories chosen by us. The first measurement used a pre-release of v2.1.0 with the comparison's fixes in. The re-check on v2.3.0 gave the same package figures and found nine bugs, fixed in v2.3.1; the package figures are the same after the fixes. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/recheck-2026-12-10.md) lists what the figures do not show.
+Limits: one machine, one run per tool, repositories chosen by us. The first measurement used a pre-release of v2.1.0 with the comparison's fixes in. The re-check on v2.3.0 gave the same package figures and found nine bugs, fixed in v2.3.1; the package figures are the same after the fixes. v2.4.0 finds and misses the same packages. It also lists 57 packages that the `package.json` files of one repository's samples pin exactly and no lockfile covers; the reference set, built from lockfiles, does not hold them, and counting them as wrong would put precision at 99.5%. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/recheck-2026-12-10.md) lists what the figures do not show.
 
 ## Sources
 

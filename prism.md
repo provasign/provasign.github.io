@@ -29,13 +29,13 @@ You can also use the installer:
 
 ```sh
 # Pinned to the current release; verifies the checksum and, with cosign or gh, the provenance
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.3.1/install.sh | VERSION=v2.3.1 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.4.0/install.sh | VERSION=v2.4.0 bash
 ```
 
 On Windows (PowerShell):
 
 ```powershell
-$env:VERSION="v2.3.1"; irm https://raw.githubusercontent.com/provasign/prism/v2.3.1/install.ps1 | iex
+$env:VERSION="v2.4.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.4.0/install.ps1 | iex
 ```
 
 `prism init --dry-run .` shows the diff of every file it would write, and `prism uninstall .` later removes exactly what init added.
@@ -140,13 +140,14 @@ prism cbom -o cbom.cdx.json     # algorithms, protocols, certificates and keys, 
 prism deps --why golang.org/x/sys
 ```
 
-- **SBOM.** The packages each build unit resolves, from its own build files: Go modules, npm, pnpm and yarn locks, the Java classpath, Cargo, Composer, NuGet and Python locks, and Swift, CocoaPods, Carthage, Conan and vcpkg files. Each package has a package URL, its version and how the version is known. The dependency graph is checked edge for edge against `npm ls`, `cargo metadata`, `go mod graph`, `mvn dependency:tree` and the other ecosystems' own trees.
-- **Licenses** come from package metadata already on the machine. Nothing runs a package manager, and nothing uses the network unless you pass `--fetch-licenses`, which asks deps.dev for public packages only.
+- **SBOM.** The packages each build unit resolves, from its own build files: Go modules, npm, pnpm and yarn locks, the Java classpath, Cargo, Composer, NuGet and Python locks, and Swift, CocoaPods, Carthage, Conan and vcpkg files. Each package has a package URL, its version and how the version is known: `locked` by a lockfile, `observed` in an installed tree (`node_modules`, Composer's `vendor`, a `.venv`, SwiftPM's `.build`) when no lockfile pins the unit, or only named by a build file, with the versions it asks for. Only a locked list is called complete. The dependency graph is checked edge for edge against `npm ls`, `cargo metadata`, `go mod graph`, `mvn dependency:tree` and the other ecosystems' own trees.
+- **Licenses** come from package metadata already on the machine. Nothing uses the network unless you pass `--fetch-licenses`, which asks deps.dev for public packages only.
+- **Two more lookups, off unless you ask.** `prism sbom --vulnerabilities` looks each package version up at [OSV](https://osv.dev) and writes CycloneDX `vulnerabilities` with the fixed versions. Packages built from a directory, from a private npm registry, covered by `GOPRIVATE` or without a version are never sent. `prism sbom --resolve` asks the package manager, for a build file with no lockfile and nothing installed, which versions it would install now. It runs in a temporary copy of the build files with install scripts off, the repository is not written to, and the packages are marked `resolved` with the date.
 - **CBOM.** Every algorithm, protocol, certificate and key the repository's own Go, Java, JavaScript/TypeScript and Python code names, with each call site as evidence. Go, Java and TypeScript sites are resolved by the compiler, and an algorithm passed as an argument is followed back to its constant. Key, certificate, keystore and TLS configuration files are read too; a key's value is never written.
-- **From an advisory to the code.** Prism has no vulnerability database, but given a package and symbol from an advisory it answers whether the build has it and why (`prism deps --why`), every site that calls it with the version in use (`prism deps --symbol`), and what reaches those sites (`prism callers`, `prism path`). With a link server, `--server .` asks the same across every uploaded repository in the organization. The walk follows calls through interfaces and base methods, functions passed or stored as values, and cobra-style command variables. On 12 Go repositories checked against govulncheck, 64 of 102 direct findings were a Prism site exactly; the rest reach the vulnerable code by dispatch inside the dependency, which Prism does not read.
+- **From an advisory to the code.** Prism keeps no vulnerability database of its own. Given a package and symbol from an advisory it answers whether the build has it and why (`prism deps --why`), every site that calls it with the version in use (`prism deps --symbol`), and what reaches those sites (`prism callers`, `prism path`). With a link server, `--server .` asks the same across every uploaded repository in the organization. The walk follows calls through interfaces and base methods, functions passed or stored as values, and cobra-style command variables. On 12 Go repositories checked against govulncheck, 64 of 102 direct findings were a Prism site exactly; the rest reach the vulnerable code by dispatch inside the dependency, which Prism does not read.
 - **Other dependency questions.** Which symbols the code uses from one package (`prism deps <package> --sites`), direct dependencies nothing uses (`--unused`), and standard-library calls that are capabilities, such as process execution, deserialization, SQL and weak crypto (`--capabilities`).
 - **Stated limits.** A document says when it is incomplete: a language present but not covered, a version not pinned, or a build file no lockfile pins. Prism covers source repositories in the languages it indexes. It does not scan container images or OS packages.
-- **In the explorer.** `prism graph` shows the dependency tree and why each library is in the build, each library's SBOM entry (license, version, package URL) next to the code that uses it, and the cryptography by asset with weak ones marked. Every library or crypto site opens in the code graph, where you follow its callers and callees, or in its change impact. The **SBOM** and **CBOM** buttons download both documents.
+- **In the explorer.** `prism graph` shows the dependency tree and why each library is in the build, each library's SBOM entry (license, version, package URL) next to the code that uses it, and the cryptography by asset with weak ones marked. Every library or crypto site opens in the code graph, where you follow its callers and callees, or in its change impact. The **SBOM** and **CBOM** buttons download both documents. Under "With your permission", two buttons check the libraries for known vulnerabilities at OSV and resolve the packages no lockfile pins; nothing is sent or run until one is pressed.
 
 [How they compare with Syft, Trivy, cdxgen and CBOMkit]({{ '/benchmarks/' | relative_url }}#bills-of-materials-sbom-cbom). The [README](https://github.com/provasign/prism#bills-of-materials) covers every file read and every field written.
 
