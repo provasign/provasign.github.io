@@ -151,7 +151,7 @@ prism deps --why golang.org/x/sys
 - **From an advisory to your code.** The **Vulnerability** view takes a library and, optionally, a function of it, as an advisory names them. It draws the code that calls it, what reaches that code, and which linked repositories call it too. It answers from the code graph; it has no vulnerability database of its own.
 - **What needs the index.** The package list does not: a first `prism sbom` reads the build files and takes seconds. Which of your code uses a package does: `prism deps <package> --sites`, the Vulnerability view, callers and change impact read the code index, and build it on first use. An index run reports its step, the files or symbols done and the time spent, on the command line and in the explorer, which opens at once and shows the progress until the graph is ready.
 
-[How they compare with Syft, Trivy, cdxgen and CBOMkit]({{ '/benchmarks/' | relative_url }}#bills-of-materials-sbom-cbom). The [README](https://github.com/provasign/prism#bills-of-materials) covers every file read and every field written.
+[How they compare with cdxgen, OSV-Scanner, Trivy, Syft and others]({{ '/benchmarks/' | relative_url }}#bills-of-materials-sbom-cbom). The [README](https://github.com/provasign/prism#bills-of-materials) covers every file read and every field written.
 
 ## Language support
 

@@ -2,7 +2,7 @@
 title: Benchmarks
 layout: default
 nav_order: 6
-description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, Grove engine accuracy, and Prism's SBOM and CBOM against Syft, Trivy, cdxgen and CBOMkit."
+description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, Grove engine accuracy, and Prism's SBOM and CBOM against cdxgen, OSV-Scanner, Trivy, Syft, GitHub, Microsoft sbom-tool and CBOMkit."
 permalink: /benchmarks/
 ---
 
@@ -113,43 +113,39 @@ COBOL and JCL are supported with a regression-tested graph. Their accuracy is no
 
 ## Bills of materials (SBOM, CBOM)
 
-`prism sbom` and `prism cbom` against Syft 1.57.2, Trivy 0.77.0, cdxgen 13.2.0 and CBOMkit, measured 2026-12-09 and re-checked independently on v2.3.0 on 2026-12-10. Every difference between tools was traced to a lockfile line, a resolver's output or a source line, and judged.
+`prism sbom` and `prism cbom` (v2.5.0) against cdxgen 13.2.0, OSV-Scanner 2.7.1, Trivy 0.77.0, Syft 1.57.2, GitHub's dependency graph, Microsoft sbom-tool 4.1.13 and CBOMkit. Every difference between Prism, Syft, Trivy and cdxgen was traced to a lockfile line, a resolver's output or a source line, and judged.
 
-**Packages**, on the projects' own lockfiles in the 43 repositories where all four tools wrote an SBOM:
+**Packages**, on the projects' own lockfiles in 43 public repositories (16,701 packages), every tool with its defaults:
 
 | Tool | Recall | Precision |
 |---|---:|---:|
-| Prism | 97.9% | **99.9%** |
+| Prism | 97.9% | 99.5% |
 | cdxgen | **98.1%** | 98.9% |
-| Trivy | 95.1% | 99.6% |
+| OSV-Scanner | 95.7% | 98.4% |
+| Trivy | 95.1% | **99.6%** |
 | Syft | 94.6% | 91.0% |
+| GitHub dependency graph | 88.5% | 92.1% |
+| Microsoft sbom-tool | 59.5% | 98.6% |
 
-Go, JavaScript/TypeScript, Python, Rust, PHP and Swift are at 100% recall and precision for Prism. Java/Kotlin (90.3% recall) and C# (56.1%; projects without `packages.lock.json` give declared versions only) are lower. Counting lockfiles under test-fixture, example and test-data directories too, its recall is 81.2% against 95.7–98.3% for the others: Prism skips test-fixture trees on purpose and names them. Syft's 91.0% comes from Maven transitive resolution, which we turned on; without the seven Java repositories its precision is 99.8%.
+Prism is the only tool in the top two on both. cdxgen's lead is one repository, where it runs `dotnet restore` by itself. With the package manager allowed (`prism sbom --resolve`, opt-in), Prism finds 99.8% (16,662 packages against cdxgen's 16,381); its precision is 96.3%, or 99.7% leaving out the packages it labels `resolved`, versions a package manager chooses today that no lockfile can hold. Go, JavaScript/TypeScript, Python, Rust, PHP and Swift are at 100% recall with defaults. C# is 56% with defaults (projects without `packages.lock.json` give declared versions only) and 99.7% with `--resolve`; Java/Kotlin is 90%, and 100% with `--resolve` and the JDK the project builds with. GitHub's figures describe each repository's default branch today, not the commit scored. Socket.dev was not run: its SBOM is built on its servers from uploaded lockfiles.
 
-**With the opt-in flags (v2.5.0).** The lower figures have causes Prism removes when asked. With `--resolve --fixtures`, on the same 43 repositories, recall is 100.0% (16,698 of 16,701 packages): C# 99.9%, Java/Kotlin 100%, and 99.5% counting fixture lockfiles. Precision against the lockfile reference is 96.7%. Of the 561 packages outside the reference, 499 are versions a package manager chose now for a project without a lockfile; the reference cannot hold them and Prism marks them `resolved`. Leaving them out, precision is 99.6%. With no flags v2.5.0 gives 97.9% / 99.5% and starts no package manager (the table's 99.9% is v2.3.0; since v2.4.0 Prism also lists the packages a build file names with no lockfile behind it, which the reference does not hold). Licenses are named for 53.7% of packages offline and 98.2% with `--fetch-licenses`. A first SBOM of webpack takes 6 s, because no index is built for it (v2.4.1: 4 min 19 s); Syft 12 s, Trivy 56 s, cdxgen 14 min 12 s. [What was behind each figure](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/followup-2026-12-11.md).
+**Held out.** On 13 repositories used in no earlier work, Prism listed 3,482 of 3,482 locked packages (cdxgen 3,482, Trivy 3,450, Syft 3,415). Every document is valid under the CycloneDX 1.6 schema, and Trivy reading Prism's SBOM finds the vulnerabilities Trivy finds scanning the repository.
 
-**Without a lockfile.** On 41 small projects we built, one per ecosystem and state (lockfile, installed tree only, build file only), compared with each package manager's own answer: v2.4.0 lists every package in 27 and calls none complete with packages missing (v2.3.1: 16 and 6). In 13 of the others it lists the packages the build file names and says the rest is not known. With `--resolve` it lists every package in 35; the packages a package manager chose now are marked as such and the SBOM stays incomplete. v2.4.1 lists every package in 28, and in 36 with `--resolve`. Outside this matrix, v2.4.0 did call an SBOM complete with packages missing in four cases the held-out check found: a package added to the build file and not to the lockfile, a lockfile cut short, a `go.mod` that does not parse, and a package manager Prism does not read beside one it does. v2.4.1 marks each incomplete and names the file. Still not checked: a version range changed in `Cargo.toml`, `composer.json` or `pyproject.toml` while the package stays in the lockfile.
+**Fixture lockfiles.** Prism leaves lockfiles under test-fixture directories out and names them; counting them, its recall is 81.2% against 69–98% for the others. `--fixtures` reads them.
 
-**Held out.** The released v2.4.0 on 13 further repositories, used for neither the comparison nor the fixes (Go, Cargo, pnpm, Yarn, Composer, uv, Maven, Gradle, SwiftPM, NuGet). On the nine with a lockfile, 3,482 packages:
+**Without a lockfile.** On 41 small projects we built, one per ecosystem and state (lockfile, installed tree only, build file only), compared with each package manager's own answer: Prism lists every package in 27 and calls none complete with packages missing. In 13 of the others it lists the packages the build file names and says the rest is not known. With `--resolve` it lists every package in 35. A lockfile that is stale, cut short or does not parse, and a package manager Prism does not read, make the SBOM incomplete, and the file is named.
 
-| Tool | Found | Missed | Extra |
-|---|---:|---:|---:|
-| Prism | **3,482** | **0** | 8 |
-| cdxgen | **3,482** | **0** | **0** |
-| Trivy | 3,450 | 32 | 5 |
-| Syft | 3,415 | 67 | 421 |
+**Speed.** A repository without Java or Kotlin gets its SBOM from the build files, with no index. A first SBOM of webpack (111,000 files) takes 6 s; Syft 12 s, Trivy 56 s, cdxgen 14 min 12 s.
 
-Prism's 8 extras are 2 Carthage pins the reference does not read and 6 packages pinned by one repository's test cases. For the Gradle project with no lockfile Prism listed 13 packages from the classpath; the other three listed none. All 22 documents validate against CycloneDX 1.6, and Trivy reading Prism's SBOM finds every vulnerability it finds on the repository. For cryptography, a blind sample of 119 sites had none wrong (111 fully correct), and Prism had 82% of the calls into standard cryptography APIs that an independent reviewer listed (239 of 290) and 55 of 61 algorithm families. It does not break a TLS cipher suite into its algorithms or follow cryptography into third-party libraries. On the same repositories CBOMkit reported no assets for the Java project and 8 sites for the Python one; cdxgen lists algorithm names without sites. [Held-out report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/heldout-2026-12-11.md).
+**Licenses.** Offline, Prism names a license for 53.7% of packages, from metadata already on the machine (the other tools 22–25%); with `--fetch-licenses`, 98.2%. Of 91 licensed packages drawn at random, 87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong.
 
-**Licenses.** On 154 packages where the tools disagreed, checked against deps.dev, Packagist and published POMs: when Prism gave a license it was never wrong (94% an exact SPDX id). In the re-check, 91 licensed packages drawn at random were 87 exact, 4 the right license under a non-SPDX name, none wrong. Prism named a license for 50% of all packages (Composer 100%, Maven 99%, Cargo 74%, Go 71%, npm 48%; Python, C# and Swift none), against 22–25% for the other tools. Coverage depends on what is cached on the machine.
+**Cryptography.** Seeded random samples of sites were checked against the source by AI reviewers that had no part in the fixes and were not told which tool made each claim. Prism: 93.0% not wrong (95% CI 86–97%), 91.0% (84–95%) and 92.8% (88–96%) on three samples of 100, 100 and 180 sites; fully correct was 82%, 66% and 70%. On 13 held-out repositories, 119 sites had none wrong, and Prism had 82% of the calls into standard crypto APIs an independent reviewer listed. CBOMkit: 73.4% not wrong on its 109 located findings, scanning Java, Python and C# only; it found no valid site that Prism missed.
 
-**Cryptography.** Seeded random samples of sites were checked against the source by separate AI agents that had no part in the fixes and were not told which tool made each claim. Prism: 93.0% not wrong (95% CI 86–97%) on one held-out sample of 100 sites, 91.0% (84–95%) on a second drawn after further fixes, and 92.8% (88–96%) on a third of 180 sites drawn from v2.3.0 by the re-check. "Not wrong" counts a correct claim and a correct but under-specified one; fully correct was 82%, 66% and 70%. CBOMkit: 73.4% not wrong on its 109 located findings. CBOMkit found no valid site that Prism missed. The two figures are not like for like: different judges, all of CBOMkit's findings against a sample of Prism's, and the CBOMkit action scans Java, Python and C# only.
-
-Limits: one machine, one run per tool, repositories chosen by us. The first measurement used a pre-release of v2.1.0 with the comparison's fixes in. The re-check on v2.3.0 gave the same package figures and found nine bugs, fixed in v2.3.1; the package figures are the same after the fixes. v2.4.0 finds and misses the same packages. It also lists 57 packages that the `package.json` files of one repository's samples pin exactly and no lockfile covers; the reference set, built from lockfiles, does not hold them, and counting them as wrong would put precision at 99.5%. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/recheck-2026-12-10.md) lists what the figures do not show.
+Limits: one machine, one run per tool, repositories chosen by us. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md) has every tool's misses, the per-ecosystem figures and Prism's known gaps.
 
 ## Sources
 
 - [Fact sheet: Prism v1.9.1 benchmark](https://github.com/provasign/prism/blob/main/docs/benchmarks/prism-v1.9.1-2026-11-29.md)
 - [Raw records, transcripts and tallies](https://github.com/provasign/research/tree/main/harness/results) (`bench-v191rc-change32-2026-11-29`, `bench-v191rc-issue42-2026-11-29`)
 - [Change-impact completeness, engine only](https://github.com/provasign/prism/blob/main/docs/benchmarks/ENGINE.md)
-- [SBOM and CBOM comparison with Syft, Trivy, cdxgen and CBOMkit](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/README.md) and [by language](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/by-language.md)
+- [SBOM and CBOM comparison](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md)
