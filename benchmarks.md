@@ -8,7 +8,7 @@ permalink: /benchmarks/
 
 # Prism benchmarks
 
-Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.4 added commands and reachability fixes and moved to Grove v0.69.1. No 2.x release was re-benchmarked on these tasks.
+Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.5 added commands and reachability fixes and moved to Grove v0.71.0. No 2.x release was re-benchmarked on these tasks.
 
 ## Setup
 
@@ -125,6 +125,8 @@ COBOL and JCL are supported with a regression-tested graph. Their accuracy is no
 | Syft | 94.6% | 91.0% |
 
 Go, JavaScript/TypeScript, Python, Rust, PHP and Swift are at 100% recall and precision for Prism. Java/Kotlin (90.3% recall) and C# (56.1%; projects without `packages.lock.json` give declared versions only) are lower. Counting lockfiles under test-fixture, example and test-data directories too, its recall is 81.2% against 95.7–98.3% for the others: Prism skips test-fixture trees on purpose and names them. Syft's 91.0% comes from Maven transitive resolution, which we turned on; without the seven Java repositories its precision is 99.8%.
+
+**With the opt-in flags (v2.5.0).** The lower figures have causes Prism removes when asked. With `--resolve --fixtures`, on the same 43 repositories, recall is 100.0% (16,698 of 16,701 packages): C# 99.9%, Java/Kotlin 100%, and 99.5% counting fixture lockfiles. Precision against the lockfile reference is 96.7%. Of the 561 packages outside the reference, 499 are versions a package manager chose now for a project without a lockfile; the reference cannot hold them and Prism marks them `resolved`. Leaving them out, precision is 99.6%. With no flags v2.5.0 gives 97.9% / 99.5% and starts no package manager (the table's 99.9% is v2.3.0; since v2.4.0 Prism also lists the packages a build file names with no lockfile behind it, which the reference does not hold). Licenses are named for 53.7% of packages offline and 98.2% with `--fetch-licenses`. A first SBOM of webpack takes 6 s, because no index is built for it (v2.4.1: 4 min 19 s); Syft 12 s, Trivy 56 s, cdxgen 14 min 12 s. [What was behind each figure](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom-comparison-2026-12-09/followup-2026-12-11.md).
 
 **Without a lockfile.** On 41 small projects we built, one per ecosystem and state (lockfile, installed tree only, build file only), compared with each package manager's own answer: v2.4.0 lists every package in 27 and calls none complete with packages missing (v2.3.1: 16 and 6). In 13 of the others it lists the packages the build file names and says the rest is not known. With `--resolve` it lists every package in 35; the packages a package manager chose now are marked as such and the SBOM stays incomplete. v2.4.1 lists every package in 28, and in 36 with `--resolve`. Outside this matrix, v2.4.0 did call an SBOM complete with packages missing in four cases the held-out check found: a package added to the build file and not to the lockfile, a lockfile cut short, a `go.mod` that does not parse, and a package manager Prism does not read beside one it does. v2.4.1 marks each incomplete and names the file. Still not checked: a version range changed in `Cargo.toml`, `composer.json` or `pyproject.toml` while the package stays in the lockfile.
 

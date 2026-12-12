@@ -29,13 +29,13 @@ You can also use the installer:
 
 ```sh
 # Pinned to the current release; verifies the checksum and, with cosign or gh, the provenance
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.4.1/install.sh | VERSION=v2.4.1 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.5.0/install.sh | VERSION=v2.5.0 bash
 ```
 
 On Windows (PowerShell):
 
 ```powershell
-$env:VERSION="v2.4.1"; irm https://raw.githubusercontent.com/provasign/prism/v2.4.1/install.ps1 | iex
+$env:VERSION="v2.5.0"; irm https://raw.githubusercontent.com/provasign/prism/v2.5.0/install.ps1 | iex
 ```
 
 `prism init --dry-run .` shows the diff of every file it would write, and `prism uninstall .` later removes exactly what init added.
@@ -148,6 +148,8 @@ prism deps --why golang.org/x/sys
 - **Other dependency questions.** Which symbols the code uses from one package (`prism deps <package> --sites`), direct dependencies nothing uses (`--unused`), and standard-library calls that are capabilities, such as process execution, deserialization, SQL and weak crypto (`--capabilities`).
 - **Stated limits.** A document says when it is incomplete: a language present but not covered, a version not pinned, a build file no lockfile pins, or a lockfile that does not match its build file. Prism covers source repositories in the languages it indexes. It does not scan container images or OS packages.
 - **In the explorer.** `prism graph` shows the dependency tree and why each library is in the build, each library's SBOM entry (license, version, package URL) next to the code that uses it, and the cryptography by asset with weak ones marked. Every library or crypto site opens in the code graph, where you follow its callers and callees, or in its change impact. The **SBOM** and **CBOM** buttons download both documents. Under "With your permission", two buttons check the libraries for known vulnerabilities at OSV and resolve the packages no lockfile pins; nothing is sent or run until one is pressed.
+- **From an advisory to your code.** The **Vulnerability** view takes a library and, optionally, a function of it, as an advisory names them. It draws the code that calls it, what reaches that code, and which linked repositories call it too. It answers from the code graph; it has no vulnerability database of its own.
+- **What needs the index.** The package list does not: a first `prism sbom` reads the build files and takes seconds. Which of your code uses a package does: `prism deps <package> --sites`, the Vulnerability view, callers and change impact read the code index, and build it on first use. An index run reports its step, the files or symbols done and the time spent, on the command line and in the explorer, which opens at once and shows the progress until the graph is ready.
 
 [How they compare with Syft, Trivy, cdxgen and CBOMkit]({{ '/benchmarks/' | relative_url }}#bills-of-materials-sbom-cbom). The [README](https://github.com/provasign/prism#bills-of-materials) covers every file read and every field written.
 
