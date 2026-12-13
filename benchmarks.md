@@ -139,9 +139,17 @@ Prism is the only tool in the top two on both. cdxgen's lead is one repository, 
 
 **Licenses.** Offline, Prism names a license for 53.7% of packages, from metadata already on the machine (the other tools 22–25%); with `--fetch-licenses`, 98.2%. Of 91 licensed packages drawn at random, 87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong.
 
-**Cryptography.** Precision: seeded random samples of sites were checked against the source by AI reviewers that had no part in the fixes and were not told which tool made each claim. Prism was fully correct (right algorithm and parameters) on 82%, 66% and 70% of three samples of 100, 100 and 180 sites, and 93% of 119 sites on 13 held-out repositories. Counting a right algorithm missing a parameter as correct, it was 93.0%, 91.0%, 92.8% and 100%. CBOMkit was 72% fully correct on its 109 located findings.
+**Cryptography.** Precision: seeded random samples of sites were checked against the source by AI reviewers that had no part in the fixes and were not told which tool made each claim. Prism was fully correct (right algorithm and parameters) on 82%, 66% and 70% of three samples of 100, 100 and 180 sites, 93% of 119 sites on 13 held-out repositories, and 84.7% of 150 sites on 12 more. Counting a right algorithm missing a parameter as correct, it was 93.0%, 91.0%, 92.8%, 100% and 96.0%. CBOMkit was 72% and 28.3% fully correct on its two samples (109 and 60 findings).
 
-Recall: on the 6 held-out repositories with cryptography, an independent reviewer listed 290 calls into standard crypto APIs. Prism v2.6.0 found 82.4% of them (68.3% as CBOM assets), and 36 of 42 algorithm families. CBOMkit found 1.0%: it reads Java, Python and C# only, and found none in java-jwt or jsoup. cdxgen `--include-crypto` found none; it lists key and certificate files, not code.
+Recall: reviewers read the source of 18 held-out repositories in Go, Java, Python and JavaScript/TypeScript and listed 759 calls into standard crypto APIs.
+
+| set | standard-API sites | Prism v2.7, all recorded sites | Prism v2.7, CBOM assets | CBOMkit | cdxgen `--include-crypto` |
+|---|---|---|---|---|---|
+| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.6% | 1.0% | 0% |
+| 12 repositories, 2026-12-13 | 469 | 86.8% | 65.9% | 7.2% | 0% |
+| both | 759 | **85.1%** | **66.9%** | 4.9% | 0% |
+
+The 12-repository set was built and run on v2.6.0 (69.5%, 48.0% as assets). It showed gaps in JavaScript crypto reached through helper objects and in methods on Python crypto objects; v2.7.0 fixed them and the set was rerun unchanged. CBOMkit reads Java, Python and C# only. cdxgen lists key and certificate files, not code.
 
 Limits: one machine, one run per tool, repositories chosen by us. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md) has every tool's misses, the per-ecosystem figures and Prism's known gaps.
 
