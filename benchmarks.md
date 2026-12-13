@@ -139,7 +139,9 @@ Prism is the only tool in the top two on both. cdxgen's lead is one repository, 
 
 **Licenses.** Offline, Prism names a license for 53.7% of packages, from metadata already on the machine (the other tools 22–25%); with `--fetch-licenses`, 98.2%. Of 91 licensed packages drawn at random, 87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong.
 
-**Cryptography.** Seeded random samples of sites were checked against the source by AI reviewers that had no part in the fixes and were not told which tool made each claim. Prism: 93.0% not wrong (95% CI 86–97%), 91.0% (84–95%) and 92.8% (88–96%) on three samples of 100, 100 and 180 sites; fully correct was 82%, 66% and 70%. On 13 held-out repositories, 119 sites had none wrong, and Prism had 82% of the calls into standard crypto APIs an independent reviewer listed. CBOMkit: 73.4% not wrong on its 109 located findings, scanning Java, Python and C# only; it found no valid site that Prism missed.
+**Cryptography.** Precision: seeded random samples of sites were checked against the source by AI reviewers that had no part in the fixes and were not told which tool made each claim. Prism was fully correct (right algorithm and parameters) on 82%, 66% and 70% of three samples of 100, 100 and 180 sites, and 93% of 119 sites on 13 held-out repositories. Counting a right algorithm missing a parameter as correct, it was 93.0%, 91.0%, 92.8% and 100%. CBOMkit was 72% fully correct on its 109 located findings.
+
+Recall: on the 6 held-out repositories with cryptography, an independent reviewer listed 290 calls into standard crypto APIs. Prism v2.6.0 found 82.4% of them (68.3% as CBOM assets), and 36 of 42 algorithm families. CBOMkit found 1.0%: it reads Java, Python and C# only, and found none in java-jwt or jsoup. cdxgen `--include-crypto` found none; it lists key and certificate files, not code.
 
 Limits: one machine, one run per tool, repositories chosen by us. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md) has every tool's misses, the per-ecosystem figures and Prism's known gaps.
 
