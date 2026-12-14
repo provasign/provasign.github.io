@@ -2,7 +2,7 @@
 title: Benchmarks
 layout: default
 nav_order: 6
-description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, Grove engine accuracy, and Prism's SBOM and CBOM against cdxgen, OSV-Scanner, Trivy, Syft, GitHub, Microsoft sbom-tool and CBOMkit."
+description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, Grove engine accuracy, and Prism's SBOM and CBOM against cdxgen, OSV-Scanner, Trivy, Syft, GitHub, Microsoft sbom-tool, CBOMkit, CodeQL and qelens."
 permalink: /benchmarks/
 ---
 
@@ -113,7 +113,7 @@ COBOL and JCL are supported with a regression-tested graph. Their accuracy is no
 
 ## Bills of materials (SBOM, CBOM)
 
-`prism sbom` and `prism cbom` (v2.5.0) against cdxgen 13.2.0, OSV-Scanner 2.7.1, Trivy 0.77.0, Syft 1.57.2, GitHub's dependency graph, Microsoft sbom-tool 4.1.13 and CBOMkit. Every difference between Prism, Syft, Trivy and cdxgen was traced to a lockfile line, a resolver's output or a source line, and judged.
+`prism sbom` and `prism cbom` (v2.5.0) against cdxgen 13.2.0, OSV-Scanner 2.7.1, Trivy 0.77.0, Syft 1.57.2, GitHub's dependency graph, Microsoft sbom-tool 4.1.13, and for cryptography CBOMkit, CodeQL and qelens. Every difference between Prism, Syft, Trivy and cdxgen was traced to a lockfile line, a resolver's output or a source line, and judged.
 
 **Packages**, on the projects' own lockfiles in 43 public repositories (16,701 packages), every tool with its defaults:
 
@@ -139,17 +139,18 @@ Prism is the only tool in the top two on both. cdxgen's lead is one repository, 
 
 **Licenses.** Offline, Prism names a license for 53.7% of packages, from metadata already on the machine (the other tools 22–25%); with `--fetch-licenses`, 98.2%. Of 91 licensed packages drawn at random, 87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong.
 
-**Cryptography.** Precision: seeded random samples of sites were checked against the source by AI reviewers that had no part in the fixes and were not told which tool made each claim. Prism was fully correct (right algorithm and parameters) on 82%, 66% and 70% of three samples of 100, 100 and 180 sites, 93% of 119 sites on 13 held-out repositories, and 84.7% of 150 sites on 12 more. Counting a right algorithm missing a parameter as correct, it was 93.0%, 91.0%, 92.8%, 100% and 96.0%. CBOMkit was 72% and 28.3% fully correct on its two samples (109 and 60 findings).
+**Cryptography.** Five tools: Prism, CodeQL 2.27.6 (its crypto inventory queries), CBOMkit, qelens `cbom` 0.1.2 and cdxgen `--include-crypto`. Reviewers read the source of 18 held-out repositories in Go, Java, Python and JavaScript/TypeScript and listed 759 calls into standard crypto APIs.
 
-Recall: reviewers read the source of 18 held-out repositories in Go, Java, Python and JavaScript/TypeScript and listed 759 calls into standard crypto APIs.
+| set | standard-API sites | Prism v2.7.2, all recorded sites | Prism, CBOM assets | CodeQL | CBOMkit | qelens | cdxgen |
+|---|---|---|---|---|---|---|---|
+| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.6% | 9.0% | 1.0% | 9.0% | 0% |
+| 12 repositories, 2026-12-13 | 469 | 87.6% | 65.9% | 18.1% | 7.2% | 4.9% | 0% |
+| both | 759 | **85.6%** | **66.9%** | 14.6% | 4.9% | 6.5% | 0% |
+| Java and Python only | 306 | 83.0% | 55.9% | 36.3% | 12.1% | 7.8% | 0% |
 
-| set | standard-API sites | Prism v2.7, all recorded sites | Prism v2.7, CBOM assets | CBOMkit | cdxgen `--include-crypto` |
-|---|---|---|---|---|---|
-| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.6% | 1.0% | 0% |
-| 12 repositories, 2026-12-13 | 469 | 86.8% | 65.9% | 7.2% | 0% |
-| both | 759 | **85.1%** | **66.9%** | 4.9% | 0% |
+CodeQL's crypto inventory reads Java and Python only, CBOMkit Java, Python and C#; the last row is the repositories in those languages. The 12-repository set was built and run on v2.6.0 (69.5%, 48.0% as assets); it showed gaps in JavaScript crypto reached through helper objects and in methods on crypto objects, fixed in v2.7, and was rerun unchanged.
 
-The 12-repository set was built and run on v2.6.0 (69.5%, 48.0% as assets). It showed gaps in JavaScript crypto reached through helper objects and in methods on Python crypto objects; v2.7.0 fixed them and the set was rerun unchanged. CBOMkit reads Java, Python and C# only. cdxgen lists key and certificate files, not code.
+Precision: claims drawn at random from each tool's output were judged against the source by AI reviewers not told which tool made them. Over two rounds (300 claims), Prism was fully correct (right algorithm and parameters) on 76.3%, and correct or under-specified (right algorithm, a parameter missing) on 94.3%. CodeQL 41.7% and 78.3%, CBOMkit 28.3% and 65.0%, qelens 6.7% and 10.0% (60 claims each). cdxgen ties no finding to a line of code.
 
 Limits: one machine, one run per tool, repositories chosen by us. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md) has every tool's misses, the per-ecosystem figures and Prism's known gaps.
 

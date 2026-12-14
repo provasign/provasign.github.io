@@ -29,13 +29,13 @@ You can also use the installer:
 
 ```sh
 # Pinned to the current release; verifies the checksum and, with cosign or gh, the provenance
-curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.7.1/install.sh | VERSION=v2.7.1 bash
+curl -fsSL https://raw.githubusercontent.com/provasign/prism/v2.7.2/install.sh | VERSION=v2.7.2 bash
 ```
 
 On Windows (PowerShell):
 
 ```powershell
-$env:VERSION="v2.7.1"; irm https://raw.githubusercontent.com/provasign/prism/v2.7.1/install.ps1 | iex
+$env:VERSION="v2.7.2"; irm https://raw.githubusercontent.com/provasign/prism/v2.7.2/install.ps1 | iex
 ```
 
 `prism init --dry-run .` shows the diff of every file it would write, and `prism uninstall .` later removes exactly what init added.
