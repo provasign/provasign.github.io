@@ -2,7 +2,7 @@
 title: Benchmarks
 layout: default
 nav_order: 6
-description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, Grove engine accuracy, and Prism's SBOM and CBOM against cdxgen, OSV-Scanner, Trivy, Syft, GitHub, Microsoft sbom-tool, CBOMkit, CodeQL and qelens."
+description: "Prism v1.9.1 vs native Claude Code on change work and bug fixes, Grove engine accuracy, and Prism's SBOM and CBOM against cdxgen, OSV-Scanner, Trivy, Syft, GitHub, Microsoft sbom-tool, CBOMkit, CodeQL, qelens and Bearer."
 permalink: /benchmarks/
 ---
 
@@ -141,16 +141,20 @@ Prism is the only tool in the top two on both. cdxgen's lead is one repository, 
 
 **Cryptography.** Five tools: Prism, CodeQL 2.27.6 (its crypto inventory queries), CBOMkit, qelens `cbom` 0.1.2 and cdxgen `--include-crypto`. Reviewers read the source of 18 held-out repositories in Go, Java, Python and JavaScript/TypeScript and listed 759 calls into standard crypto APIs.
 
-| set | standard-API sites | Prism v2.7.2, all recorded sites | Prism, CBOM assets | CodeQL | CBOMkit | qelens | cdxgen |
+| set | standard-API sites | Prism v2.8.0, all recorded sites | Prism, CBOM assets | CodeQL | CBOMkit | qelens | cdxgen |
 |---|---|---|---|---|---|---|---|
-| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.6% | 9.0% | 1.0% | 9.0% | 0% |
+| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.3% | 9.0% | 1.0% | 9.0% | 0% |
 | 12 repositories, 2026-12-13 | 469 | 87.6% | 65.9% | 18.1% | 7.2% | 4.9% | 0% |
-| both | 759 | **85.6%** | **66.9%** | 14.6% | 4.9% | 6.5% | 0% |
-| Java and Python only | 306 | 83.0% | 55.9% | 36.3% | 12.1% | 7.8% | 0% |
+| both | 759 | **85.6%** | **66.8%** | 14.6% | 4.9% | 6.5% | 0% |
+| Java and Python only | 306 | 83.0% | 55.6% | 36.3% | 12.1% | 7.8% | 0% |
 
 CodeQL's crypto inventory reads Java and Python only, CBOMkit Java, Python and C#; the last row is the repositories in those languages. The 12-repository set was built and run on v2.6.0 (69.5%, 48.0% as assets); it showed gaps in JavaScript crypto reached through helper objects and in methods on crypto objects, fixed in v2.7, and was rerun unchanged.
 
-Precision: claims drawn at random from each tool's output were judged against the source by AI reviewers not told which tool made them. Over two rounds (300 claims), Prism was fully correct (right algorithm and parameters) on 76.3%, and correct or under-specified (right algorithm, a parameter missing) on 94.3%. CodeQL 41.7% and 78.3%, CBOMkit 28.3% and 65.0%, qelens 6.7% and 10.0% (60 claims each). cdxgen ties no finding to a line of code.
+Precision: claims drawn at random from each tool's output were judged against the source by AI reviewers not told which tool made them. Over three rounds (400 claims, the last on v2.8.0), Prism was fully correct (right algorithm and parameters) on 74.2%, and correct or under-specified (right algorithm, a parameter missing) on 93.8%. CodeQL 41.7% and 78.3%, CBOMkit 28.3% and 65.0%, qelens 6.7% and 10.0% (60 claims each). cdxgen ties no finding to a line of code.
+
+**Post-quantum (v2.8.0).** `prism cbom` labels each asymmetric algorithm and key file quantum-vulnerable (as NIST IR 8547 classes RSA, DSA, DH, ECDH, ECDSA and EdDSA), post-quantum (FIPS 203, 204, 205, SP 800-208) or hybrid, with its role: key establishment, encryption, signature, or key. On the 18 repositories every asymmetric asset and key file was labelled. sshj has 458 quantum-vulnerable sites (257 outside tests) and ML-KEM-768 and ML-DSA; caddy has 89 (48 outside tests) and the hybrid X25519MLKEM768. Nothing is called quantum-safe: whether a use matters depends on what it protects and for how long.
+
+**Quantum-vulnerable code, compared with Bearer (v2.9.0).** Bearer 2.1.3 with Cycode's pqc-rules finds RSA, DSA, DH, ECDH, ECDSA and EdDSA in code. On 12 repositories picked by a fixed rule after v2.9.0's code was frozen (two reviewers per repository, disagreements adjudicated), Prism finds 37.5% of the 317 quantum-vulnerable sites (95% CI 32–43%) and Bearer 19.6% (16–24%); of the 343 standard crypto API calls, Prism 65.0% and Bearer 5.5%. In a blind sample, 82% of Prism's claims were fully correct (73–88%) and 80% of Bearer's (68–88%). Prism finds more in 5 of the repositories and Bearer in 2; both miss most quantum-vulnerable sites. On an earlier set, before name tables were left out, Prism's precision was 23%: one repository's cipher-suite name table, listed line by line.
 
 Limits: one machine, one run per tool, repositories chosen by us. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md) has every tool's misses, the per-ecosystem figures and Prism's known gaps.
 
