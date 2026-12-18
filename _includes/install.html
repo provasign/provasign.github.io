@@ -18,7 +18,7 @@
        target="_blank" rel="noopener" title="Latest release on GitHub">latest&nbsp;→</a>
   </div>
   <div class="ps-install-cmdline">
-    <code class="ps-install-cmd"></code>
+    <code class="ps-install-cmd">{% if include.formula %}brew install {{ include.formula }}{% else %}{{ include.curl | default: include.ps | escape }}{% endif %}</code>
     <button type="button" class="ps-install-copy" aria-label="Copy command to clipboard">copy</button>
   </div>
 </div>

@@ -1,0 +1,6 @@
+{% assign picture = '/assets/images/' | append: include.file | relative_url %}
+<figure class="shot">
+  <a href="{{ picture }}"><img src="{{ picture }}" alt="{{ include.alt | escape }}"
+    width="{{ include.width }}" height="{{ include.height }}" {% unless include.eager %}loading="lazy"{% endunless %}></a>
+  <figcaption>{{ include.caption }} <a href="{{ picture }}">Full size ↗</a></figcaption>
+</figure>

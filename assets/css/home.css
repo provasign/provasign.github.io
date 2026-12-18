@@ -1,0 +1,63 @@
+.wrap { width: min(100% - 64px, 1328px); margin: auto; }
+main { overflow: clip; }
+main p { color: #b6c4d3; margin: 0; }
+main h2 { margin: 0 0 12px; font-size: 1.65rem; }
+.eyebrow { color: var(--accent); font: 600 .76rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 16px; }
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(330px, .82fr) minmax(0, 1.6fr);
+  grid-template-areas: "intro stage" "picker stage";
+  gap: 28px clamp(28px, 5vw, 84px);
+  padding: clamp(48px, 6vw, 90px) 0;
+  position: relative;
+  isolation: isolate;
+}
+.intro { grid-area: intro; align-self: end; }
+.intro h1 { font-size: clamp(3rem, 4.6vw, 4.35rem); line-height: 1.06; letter-spacing: -.035em; margin: 0 0 20px; }
+.intro em { color: var(--accent); font-style: normal; }
+.intro p:last-child { line-height: 1.6; font-size: 1.12rem; }
+.picker { grid-area: picker; }
+.picker .switches { width: fit-content; padding: 4px; background: #080d13; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 22px; }
+.picker button { padding-inline: clamp(12px, 1.45vw, 24px); font-size: 15px; }
+.picker h2 { font-size: 1.35rem; letter-spacing: -.02em; margin-bottom: 6px; }
+.picker p { font-size: 1rem; line-height: 1.55; }
+.action { margin-top: 20px; }
+.stage { grid-area: stage; align-self: center; min-width: 0; position: relative; }
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: -18% -24%;
+  z-index: -1;
+  background: radial-gradient(#254c54 1px, transparent 1.1px) 0 0 / 19px 19px;
+  mask-image: radial-gradient(ellipse, black 44%, transparent 71%);
+}
+.stage .shot { margin: 0; }
+.stage img { box-shadow: 0 25px 70px #0006; }
+.stage figcaption { margin-top: 14px; text-align: center; }
+.story { background: #101720; border-block: 1px solid var(--line); }
+.story .wrap { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 8%; padding: 76px 0; }
+.story .shot { margin: 0; max-width: 670px; grid-area: 1 / 1; }
+.story-text h2 { font-size: clamp(2rem, 3vw, 3.25rem); line-height: 1.12; margin-bottom: 22px; }
+.story-text p:not(.eyebrow) { font-size: 1.125rem; }
+.more { display: grid; grid-template-columns: repeat(3,1fr); gap: 5%; padding-block: 76px; }
+.more p:not(.eyebrow) { font-size: 1rem; }
+.more a, .story-text a { display: inline-block; margin-top: 16px; font-weight: 600; font-size: 1rem; }
+@media (max-width: 980px) {
+  .wrap { max-width: 800px; }
+  .showcase { grid-template-columns: 1fr; grid-template-areas: "intro" "picker" "stage"; padding: 45px 0; gap: 22px; }
+  .intro h1 { font-size: clamp(2.65rem, 7vw, 4rem); }
+  .picker > div[aria-live] > div { display: grid; grid-template-columns: 1fr auto; column-gap: 22px; }
+  .action { grid-area: 1 / 2 / 3; align-self: center; margin: 0; }
+  .story .wrap { grid-template-columns: 1fr; gap: 32px; padding: 52px 0; }
+  .story .shot { grid-area: auto; max-width: none; }
+  .more { grid-template-columns: 1fr; gap: 36px; padding-block: 52px; }
+}
+@media (max-width: 620px) {
+  .wrap { width: calc(100% - 36px); }
+  .showcase { padding: 32px 0 44px; }
+  .intro p:last-child, .story-text p:not(.eyebrow) { font-size: 1rem; }
+  .picker > div[aria-live] > div { display: block; }
+  .picker .switches { margin-bottom: 15px; }
+  .action { margin-top: 16px; }
+  .stage figcaption { text-align: left; }
+}

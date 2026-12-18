@@ -8,21 +8,31 @@ permalink: /benchmarks/
 
 # Prism benchmarks
 
-Prism v1.9.1 (Grove v0.66.0, Astkit v0.16.11), measured 2026-11-29. Prism 2.0 gives the same answers as v1.9.1 apart from two fixes; 2.1 to 2.5 added commands and reachability fixes and moved to Grove v0.71.0. No 2.x release was re-benchmarked on these tasks.
+The agent study measured change tasks and bug fixes. Separate studies measured how accurately Prism identifies calls, packages and cryptographic operations.
+
+| Study | What was measured |
+|---|---|
+| [Change work](#change-work-32-tasks) | 32 tasks solved with Prism, 31 with native tools |
+| [Bug fixes](#bug-fixes-41-github-issues) | 25 of 41 solved with Prism, 26 with native tools |
+| [Code graph](#engine-accuracy-grove) | Call edges checked against compilers and runtime traces |
+| [Package inventory](#bills-of-materials-sbom-cbom) | 16,352 of 16,701 scored package versions matched |
+| [Crypto labels](#quantum-labels) | 106 of 283 reference rows matched with a nearby vulnerable label in v2.12.0 |
 
 ## Setup
 
-Claude Code 2.1.332 with Claude Sonnet 5.5, run headless (`claude -p`). Each task ran twice: once with Claude Code's own tools (native), once with Prism set up through `prism init --interface cli`, where the agent runs the `prism` command in Bash and no MCP server is registered. Same task, same checkout, same tests in both arms. One task ran at a time.
+We ran each task once with Claude Code’s own tools and once with the Prism CLI on the same checkout and tests. The 29 November 2026 run used Claude Code 2.1.332, Sonnet 5.5 and Prism v1.9.1. This study predates Prism 2.x.
 
-Runs were generated with prompt caching off, then every request was repriced at Sonnet 5.5's 5-minute-cache prices (input $2, cache write $2.50, cache read $0.10, output $10 per million tokens). **Startup** is the first request of a session (system prompt, tools, project instructions). **Task cost** is everything after it. Tool calls are the actions the agent takes (each grep, read, edit, test run or `prism` command). Requests are model API calls.
+- **Solved** means that every expected site was changed and project tests passed for a change task, or hidden tests passed for a bug fix.
+- **Startup** is the first request of a session. **Task cost** covers the remaining requests.
+- **Tool calls** include searches, reads, edits, tests and Prism commands. **Requests** count model API calls.
 
-A task is solved when its hidden tests pass (bug fixes), or when every affected site is changed and the project's tests pass (change work).
+The runs used `claude -p` with caching off and one task at a time. We repriced the requests at five-minute cache rates per million tokens ($2 input, $2.50 write, $0.10 read, $10 output).
 
 ## Change work: 32 tasks
 
 Seeded renames and signature changes in Python (12), Java (7), TypeScript (8) and Go (5): renaming an interface or base-class method that shares its name with unrelated methods, renaming a property or option, and changing a function's signature.
 
-| | Native | Prism v1.9.1 | Prism / native |
+| Metric | Native | Prism v1.9.1 | Prism / native |
 |---|---:|---:|---:|
 | Solved | 31 / 32 | **32 / 32** | |
 | Task cost per task | $0.0924 | $0.0768 | **0.83×** |
@@ -42,13 +52,13 @@ By language (Prism / native):
 | Java | 7 | 7 / 7 | 0.91× | 0.80× |
 | Python | 12 | 12 / 12 | 0.94× | 0.80× |
 
-Slices with 5-8 tasks show direction, not a precise figure.
+The smallest language samples contain only five to eight tasks.
 
 ## Bug fixes: 41 GitHub issues
 
 Real issues filed after the model's training cutoff, from Go, Java, TypeScript and Python projects (gin, chi, echo, urfave/cli, gson, jackson-databind, jackson-dataformat-xml, dubbo, hono, zod, urllib3, pydantic). The set has 42 tasks; one is invalid and is left out.
 
-| | Native | Prism v1.9.1 | Prism / native |
+| Metric | Native | Prism v1.9.1 | Prism / native |
 |---|---:|---:|---:|
 | Solved | 26 / 41 | 25 / 41 | |
 | Task cost per task | $0.0772 | $0.0747 | **0.97×** |
@@ -92,7 +102,7 @@ Both arms cost about 30% more per task than in October, on the same tasks, with 
 
 ## Engine accuracy (Grove)
 
-Call-edge precision and recall against each language's compiler or runtime ground truth on pinned repositories. CI-gated (`grove/eval/baseline.json`). Scored 2026-10-22 on Grove v0.63.25; every release since, through Grove v0.66.0 in Prism 2.0, passes the same floors, so no row is lower.
+Grove v0.63.25 was scored on 22 October 2026. These figures compare call edges against compiler or runtime evidence on pinned projects. Where a row contains two scores, they follow the order of the two projects.
 
 | Language | Corpus | Ground truth | Precision | Recall |
 |---|---|---|---:|---:|
@@ -111,15 +121,16 @@ Call-edge precision and recall against each language's compiler or runtime groun
 
 COBOL and JCL are supported with a regression-tested graph. Their accuracy is not yet independently scored.
 
+
 ## Bills of materials (SBOM, CBOM)
 
-`prism sbom` and `prism cbom` (v2.5.0) against cdxgen 13.2.0, OSV-Scanner 2.7.1, Trivy 0.77.0, Syft 1.57.2, GitHub's dependency graph, Microsoft sbom-tool 4.1.13, and for cryptography CBOMkit, CodeQL and qelens. Every difference between Prism, Syft, Trivy and cdxgen was traced to a lockfile line, a resolver's output or a source line, and judged.
+### Package inventory
 
-**Packages**, on the projects' own lockfiles in 43 public repositories (16,701 packages), every tool with its defaults:
+The reference contains **16,701 package coordinates** from lockfiles and resolvers in 43 public projects after fixture exclusions. npm accounts for 72.1% of those coordinates.
 
 | Tool | Recall | Precision |
 |---|---:|---:|
-| Prism | 97.9% | 99.5% |
+| Prism v2.5.0 | 97.9% | 99.5% |
 | cdxgen | **98.1%** | 98.9% |
 | OSV-Scanner | 95.7% | 98.4% |
 | Trivy | 95.1% | **99.6%** |
@@ -127,36 +138,30 @@ COBOL and JCL are supported with a regression-tested graph. Their accuracy is no
 | GitHub dependency graph | 88.5% | 92.1% |
 | Microsoft sbom-tool | 59.5% | 98.6% |
 
-Prism is the only tool in the top two on both. cdxgen's lead is one repository, where it runs `dotnet restore` by itself. With the package manager allowed (`prism sbom --resolve`, opt-in), Prism finds 99.8% (16,662 packages against cdxgen's 16,381); its precision is 96.3%, or 99.7% leaving out the packages it labels `resolved`, versions a package manager chooses today that no lockfile can hold. Go, JavaScript/TypeScript, Python, Rust, PHP and Swift are at 100% recall with defaults. C# is 56% with defaults (projects without `packages.lock.json` give declared versions only) and 99.7% with `--resolve`; Java/Kotlin is 90%, and 100% with `--resolve` and the JDK the project builds with. GitHub's figures describe each repository's default branch today, not the commit scored. Socket.dev was not run: its SBOM is built on its servers from uploaded lockfiles.
+Prism matched 16,352 coordinates and reported 77 extras. Opting into package resolution with `--resolve` increased the match count to 16,662 (99.8% recall) and reduced precision to 96.3%.
 
-**Held out.** On 13 repositories used in no earlier work, Prism listed 3,482 of 3,482 locked packages (cdxgen 3,482, Trivy 3,450, Syft 3,415). Every document is valid under the CycloneDX 1.6 schema, and Trivy reading Prism's SBOM finds the vulnerabilities Trivy finds scanning the repository.
+**Read the comparison with care.** The tools used different settings. The scoring excluded two projects where cdxgen produced no output and treated later tools’ failures as zero. GitHub’s graph came from default branches. These results measure filtered package agreement. License accuracy, dependency edges and deployment contents require separate checks.
 
-**Fixture lockfiles.** Prism leaves lockfiles under test-fixture directories out and names them; counting them, its recall is 81.2% against 69–98% for the others. `--fixtures` reads them.
+[Tool versions, filters and held-out projects](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md)
 
-**Without a lockfile.** On 41 small projects we built, one per ecosystem and state (lockfile, installed tree only, build file only), compared with each package manager's own answer: Prism lists every package in 27 and calls none complete with packages missing. In 13 of the others it lists the packages the build file names and says the rest is not known. With `--resolve` it lists every package in 35. A lockfile that is stale, cut short or does not parse, and a package manager Prism does not read, make the SBOM incomplete, and the file is named.
+### Quantum labels
 
-**Speed.** A repository without Java or Kotlin gets its SBOM from the build files, with no index. A first SBOM of webpack (111,000 files) takes 6 s; Syft 12 s, Trivy 56 s, cdxgen 14 min 12 s.
+On the fourth set of 12 projects, a keyword rule selected **283 quantum-related reference rows**. A nearby match falls in the same file within one line. A matching location can still refer to a different operation.
 
-**Licenses.** Offline, Prism names a license for 53.7% of packages, from metadata already on the machine (the other tools 22–25%); with `--fetch-licenses`, 98.2%. Of 91 licensed packages drawn at random, 87 were exact SPDX ids, 4 the right license under a non-SPDX name, none wrong.
+| Run | Nearby vulnerable label or PQC rule | Share |
+|---|---:|---:|
+| Prism v2.12.0 | 106 | 37.5% |
+| Frozen Prism candidate | 126 | 44.5% |
+| Updated Prism replay | 125 | 44.2% |
+| Bearer 2.1.3 with Cycode PQC rules | 73 | 25.8% |
 
-**Cryptography.** Five tools: Prism, CodeQL 2.27.6 (its crypto inventory queries), CBOMkit, qelens `cbom` 0.1.2 and cdxgen `--include-crypto`. Reviewers read the source of 18 held-out repositories in Go, Java, Python and JavaScript/TypeScript and listed 759 calls into standard crypto APIs.
+**Why two Prism scores appear.** Prism v2.12.0 recorded cryptography near 162 rows (57.2%). Only 106 had a nearby quantum-vulnerable label. The table uses the narrower measure. One Bearer match came from a classical TLS groups rule. Restricting the results to rules titled “Quantum-vulnerable” leaves 72 matches.
 
-| set | standard-API sites | Prism v2.8.0, all recorded sites | Prism, CBOM assets | CodeQL | CBOMkit | qelens | cdxgen |
-|---|---|---|---|---|---|---|---|
-| 6 repositories, 2026-12-11 | 290 | 82.4% | 68.3% | 9.0% | 1.0% | 9.0% | 0% |
-| 12 repositories, 2026-12-13 | 469 | 87.6% | 65.9% | 18.1% | 7.2% | 4.9% | 0% |
-| both | 759 | **85.6%** | **66.8%** | 14.6% | 4.9% | 6.5% | 0% |
-| Java and Python only | 306 | 83.0% | 55.6% | 36.3% | 12.1% | 7.8% | 0% |
+**How specific were the findings?** AI reviewers judged 70 of 100 randomly sampled frozen-candidate claims fully correct, 21 partial and nine wrong. They judged 73 of 74 Bearer findings fully correct. These reviews cover different sets of claims.
 
-CodeQL's crypto inventory reads Java and Python only, CBOMkit Java, Python and C#; the last row is the repositories in those languages. The 12-repository set was built and run on v2.6.0 (69.5%, 48.0% as assets); it showed gaps in JavaScript crypto reached through helper objects and in methods on crypto objects, fixed in v2.7, and was rerun unchanged.
+**Standard API calls** are a separate question. In the same projects, Prism v2.12.0 recorded nearby findings for 394 of 483 calls (81.6%). Bearer matched 37 (7.7%) with its narrower PQC rules. Those percentages measure coverage of general cryptography.
 
-Precision: claims drawn at random from each tool's output were judged against the source by AI reviewers not told which tool made them. Over three rounds (400 claims, the last on v2.8.0), Prism was fully correct (right algorithm and parameters) on 74.2%, and correct or under-specified (right algorithm, a parameter missing) on 93.8%. CodeQL 41.7% and 78.3%, CBOMkit 28.3% and 65.0%, qelens 6.7% and 10.0% (60 claims each). cdxgen ties no finding to a line of code.
-
-**Post-quantum (v2.8.0).** `prism cbom` labels each asymmetric algorithm and key file quantum-vulnerable (as NIST IR 8547 classes RSA, DSA, DH, ECDH, ECDSA and EdDSA), post-quantum (FIPS 203, 204, 205, SP 800-208) or hybrid, with its role: key establishment, encryption, signature, or key. On the 18 repositories every asymmetric asset and key file was labelled. sshj has 458 quantum-vulnerable sites (257 outside tests) and ML-KEM-768 and ML-DSA; caddy has 89 (48 outside tests) and the hybrid X25519MLKEM768. Nothing is called quantum-safe: whether a use matters depends on what it protects and for how long.
-
-**Quantum-vulnerable code, compared with Bearer.** Bearer 2.1.3 with Cycode's pqc-rules finds RSA, DSA, DH, ECDH, ECDSA and EdDSA in code. On 12 repositories picked by a fixed rule and reviewed before any tool was run on them (two AI reviewers per repository, disagreements adjudicated; 2026-12-17), Prism v2.12.0 lists and labels quantum-vulnerable 37.5% of the 283 quantum-vulnerable sites (106) and Bearer finds 25.8% (73). Counting any cryptography Prism lists at those lines, it is 57.2%. Of the 483 standard crypto API calls, Prism lists 81.6% and Bearer 7.7%. Bearer reports far fewer sites and is more exact: in a blind sample, 73 of its 74 findings were fully correct. For the code after v2.12.0, frozen before the set was picked, 70 of 100 claims drawn at random were fully correct, 21 right but less specific than the code, and 9 wrong; it labelled 44.5% of the quantum-vulnerable sites (126). On an earlier set of 12, chosen the same way after v2.9.0, Prism labelled 21.8% of the quantum-vulnerable sites (69 of 317; 32.5% counting any cryptography listed there) and Bearer found 19.6%; Prism listed 61.8% of the standard calls (Bearer 5.5%), with 82% of its sampled claims fully correct (Bearer 80%). Recall on quantum-vulnerable sites differs widely between sets, so read each as a measurement of its repositories.
-
-Limits: one machine, one run per tool, repositories chosen by us. The [report](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/README.md) has every tool's misses, the per-ecosystem figures and Prism's known gaps.
+The updated replay used saved indexes. The projects informed development, and results vary across sets. [Scoring rules, evidence and replay instructions](https://github.com/provasign/prism/blob/main/docs/research/sbom-cbom/verification.md)
 
 ## Sources
 

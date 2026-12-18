@@ -1,0 +1,77 @@
+<div class="example" data-switcher>
+  <div class="switches" data-controls hidden role="group" aria-label="Choose a Prism command">
+    <button type="button" data-view="change-impact" aria-pressed="true">change-impact</button>
+    <button type="button" data-view="search" aria-pressed="false">search</button>
+    <button type="button" data-view="lookup" aria-pressed="false">lookup</button>
+    <button type="button" data-view="read" aria-pressed="false">read</button>
+    <button type="button" data-view="query" aria-pressed="false">query</button>
+    <button type="button" data-view="verify" aria-pressed="false">verify</button>
+  </div>
+  <pre class="op-pane" data-panel="lookup" hidden><span class="green">$</span> prism lookup responseWriter.Status responseWriter.WriteHeader
+
+<span class="cyan">// method responseWriter.Status  response_writer.go:98-100</span>
+98  func (w *responseWriter) Status() int {
+99  	return w.status
+100 }
+<span class="cyan">// method responseWriter.WriteHeader  response_writer.go:67-75</span>
+67  func (w *responseWriter) WriteHeader(code int) {
+68  	if code &gt; 0 &amp;&amp; w.status != code {
+69  		if w.Written() {
+    ...
+73  		w.status = code</pre>
+  <pre class="op-pane" data-panel="search" hidden><span class="green">$</span> prism search WriteHeaderNow --scope text
+
+<span class="cyan">// COMPLETE — 26 exact matches across 5 files</span>
+// 2 different symbols share the name: ResponseWriter.WriteHeaderNow,
+//   responseWriter.WriteHeaderNow
+response_writer.go:
+  43   WriteHeaderNow()            [ResponseWriter.WriteHeaderNow]
+  77   func (w *responseWriter) WriteHeaderNow() {
+  85   w.WriteHeaderNow()          [responseWriter.Write]
+context.go:
+  215  c.Writer.WriteHeaderNow()   [Context.AbortWithStatus]
+gin.go:
+  723  c.writermem.WriteHeaderNow()  [Engine.handleHTTPRequest]
+  ...
+// test files: 15 hits in 2 files</pre>
+  <pre class="op-pane" data-panel="read" hidden><span class="green">$</span> prism read response_writer.go --from 77 --to 82
+
+<span class="cyan">// response_writer.go lines 77-82 of 148</span>
+77  func (w *responseWriter) WriteHeaderNow() {
+78  	if !w.Written() {
+79  		w.size = 0
+80  		w.ResponseWriter.WriteHeader(w.status)
+81  	}
+82  }</pre>
+  <pre class="op-pane" data-panel="query" hidden><span class="green">$</span> prism query --terms WriteHeaderNow
+
+<span class="cyan">Anchors — callers</span>
+WriteHeaderNow  response_writer.go:77  16 callers
+  tested by TestContextBadAutoBind, TestContextBindRequestTooLarge, +3
+AbortWithStatus  context.go:213  14 callers
+  tested by TestContextAbortWithStatus, TestMiddlewareAbort, +3
+Render  context.go:1179  21 callers
+handleHTTPRequest  gin.go:690  2 callers
+<span class="cyan">Source</span>  context.go, gin.go, response_writer.go windows</pre>
+  <pre class="op-pane" data-panel="change-impact"><span class="green">$</span> prism change-impact ResponseWriter.Status
+
+completeness: <span class="green">closed</span> (compiler-backed go)
+<span class="cyan">editSites (14)</span>
+  response_writer.go:30:2   Status() int
+  response_writer.go:98:26  func (w *responseWriter) Status() int
+  gin.go:770:17             if c.writermem.Status() == code
+  logger.go:301:31          param.StatusCode = c.Writer.Status()
+  ... 10 more in tests
+<span class="cyan">not this change</span>   17 lines calling Context.Status
+                  9 comments and docs</pre>
+  <pre class="op-pane" data-panel="verify" hidden># after deleting WriteHeaderNow from response_writer.go
+<span class="green">$</span> prism verify --removed WriteHeaderNow
+
+<span class="cyan">exact identifier mentions remain (0/1 clean)</span>
+  WriteHeaderNow: 22 mentions
+    context.go:215   c.Writer.WriteHeaderNow()
+    context.go:1184  c.Writer.WriteHeaderNow()
+    gin.go:723       c.writermem.WriteHeaderNow()
+    gin.go:778       c.writermem.WriteHeaderNow()
+    ...</pre>
+</div>

@@ -7,19 +7,10 @@ permalink: /stele/
 repo: stele
 ---
 
-# Stele: what you decided stays decided
+# Stele
+{: #stele-what-you-decided-stays-decided }
 
-**The problem:** a project's requirements are written months apart. Each one
-is reviewed against whatever the reviewer remembers, and nothing rereads last
-spring's rule when this autumn's lands. A coding agent then builds whichever
-one it reads. The contradiction shows up in production, as a feature that
-cannot be used or a job that stops early.
-
-**What Stele does:** it turns each requirement into a rule it can check, finds
-the requirements that cannot all hold, and asks you which should. What you
-approve lives in the repository. From then on, the agent gets the approved
-requirements each request touches, and a request that cannot keep one makes it
-stop and ask you before it edits anything.
+Check a new request against the project’s approved requirements before Claude Code starts editing. When two rules conflict, Stele shows you both and asks which one to keep.
 
 <img src="{{ '/assets/images/stele-demo.gif' | relative_url }}"
      alt="A Claude Code session with Stele: the owner states a rule and approves it in a permission prompt; a later request that breaks the rule makes the agent stop and ask"

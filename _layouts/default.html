@@ -11,20 +11,44 @@
   <meta property="og:description" content="{{ page.description | default: site.description | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:type" content="website">
+  {% if page.image %}
+  <meta property="og:image" content="{{ page.image | absolute_url }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}
   <meta name="twitter:card" content="summary">
+  {% endif %}
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/logo-icon.svg' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
   {% include install-widget-assets.html %}
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  {% if page.home %}<link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">{% endif %}
+  <script defer src="{{ '/assets/js/site.js' | relative_url }}"></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   {% include site-nav.html %}
-  <main class="docs-main">
+  {% if page.home %}
+  <main id="main">{{ content }}</main>
+  {% else %}
+  <main id="main" class="docs-main">
     <article class="prose">
+      <div class="trail"><a href="{{ '/docs/' | relative_url }}">Provasign docs</a> / {{ page.title | escape }}</div>
       {{ content }}
     </article>
+    <nav class="contents" aria-label="On this page" hidden>
+      <details open>
+        <summary>On this page</summary>
+        <div class="sections"></div>
+      </details>
+    </nav>
   </main>
+  {% endif %}
   <footer class="site-footer">
-    <div class="site-footer-inner">Stele before the plan. Prism before the edit. Shale after it.</div>
+    <div class="site-footer-inner">
+      <a href="{{ '/' | relative_url }}">Provasign</a>
+      <a href="{{ '/docs/' | relative_url }}">Documentation</a>
+      <a href="{{ '/benchmarks/' | relative_url }}">Benchmarks</a>
+      <a href="https://github.com/provasign">GitHub ↗</a>
+    </div>
   </footer>
 </body>
 </html>

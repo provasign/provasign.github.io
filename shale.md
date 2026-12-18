@@ -7,19 +7,10 @@ permalink: /shale/
 repo: shale
 ---
 
-# Shale — every agent PR explains itself
+# Shale
+{: #shale--every-agent-pr-explains-itself }
 
-**The problem:** your team ships AI-agent code every day, but reviewers still
-get what they always got — a diff. The prompt that produced it, the files the
-agent actually touched, the tests it ran before pushing: all of that lives on
-the author's laptop and dies there. So reviewers re-derive context the agent
-already had, approve on faith, or slow everything down asking "what was this
-supposed to do?"
-
-**What Shale does:** it records the agent session — intent, files touched,
-commands run, model and cost — and renders it as a card on the pull request.
-The evidence travels with the code. The reviewer reads the card, then the
-diff.
+See what the coding agent was asked to do, which files it changed and which tests it ran. Shale records the session locally and puts a summary on the pull request.
 
 <img src="{{ '/assets/images/shale-demo.svg' | relative_url }}"
      alt="A real Claude Code session with Shale: the agent declares intent, edits files, runs tests, reports done — and done commits the evidence"
